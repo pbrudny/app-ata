@@ -21,6 +21,6 @@ npm run typecheck -w @app-ata/web
 - The service worker must never cache `/api/*` responses (see `workbox` in `vite.config.ts`).
 - PWA install and Web Push need HTTPS (localhost is fine). On a phone over plain LAN HTTP the app
   works, but is not installable.
-- No UI library without a team decision (Mobile shell team owns the design system).
+- No UI library without a team decision (the App shell team owns the design system, see `docs/teams.md`).
 - Browser APIs with weak iOS support (push, background sync, storage limits): check
   caniuse.com / MDN before relying on them and say so in the PR.
