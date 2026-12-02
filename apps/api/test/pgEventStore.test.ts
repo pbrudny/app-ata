@@ -32,4 +32,13 @@ describe.skipIf(!url)("PgEventStore (integration)", () => {
     expect(listed).toHaveLength(1);
     expect(listed[0]!.payload).toEqual(evt.payload);
   });
+
+  it("latest: returns the newest events, oldest-first", async () => {
+    const channelId = `test-${crypto.randomUUID()}`;
+    for (const text of ["one", "two", "three"]) {
+      await store.append(makeEvent("message.posted", { messageId: crypto.randomUUID(), channelId, text }, "octocat"));
+    }
+    const listed = await store.list({ channelId, limit: 2, latest: true });
+    expect(listed.map((e) => (e.payload as { text: string }).text)).toEqual(["two", "three"]);
+  });
 });
