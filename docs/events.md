@@ -39,4 +39,4 @@ Draft = schema exists, nothing produces or consumes it yet. Your team turns it i
 
 ## Homework (first week)
 
-Each team adds its events here and in `packages/events`: 5–10 events, payloads, who produces, who consumes.
+For each event, list its name, payload, producing team, and consuming teams here; define and validate its schema in `packages/events/src/index.ts`. Each team should contribute 5–10 events.
