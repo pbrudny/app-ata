@@ -1,5 +1,5 @@
 import cors from "@fastify/cors";
-import { makeEvent } from "@app-ata/events";
+import { eventTypes, makeEvent, type EventType } from "@app-ata/events";
 import fastifyStatic from "@fastify/static";
 import Fastify, { type FastifyInstance, type FastifyRequest } from "fastify";
 import { z } from "zod";
@@ -33,6 +33,12 @@ function currentUser(req: FastifyRequest): string | null {
 }
 
 const PostMessage = z.object({ text: z.string().trim().min(1).max(4000) });
+
+/** Query for GET /events. Unknown types and bad limits are rejected at the edge (400). */
+const EventsQuery = z.object({
+  type: z.enum(eventTypes as [EventType, ...EventType[]]).optional(),
+  limit: z.coerce.number().int().min(1).max(200).default(50),
+});
 
 export async function buildApp({ store, bus, logger = false, prefix = "", staticDir }: Deps) {
   const app = Fastify({ logger });
@@ -68,6 +74,13 @@ function registerRoutes(app: FastifyInstance, store: EventStore, bus: EventBus) 
   app.get("/health", async () => ({ ok: true }));
 
   app.get("/channels", async () => CHANNELS);
+
+  /** Debug: the raw event log, newest `limit` events, oldest-first (newest last). */
+  app.get("/events", async (req, reply) => {
+    const query = EventsQuery.safeParse(req.query);
+    if (!query.success) return reply.code(400).send({ error: z.prettifyError(query.error) });
+    return store.list({ type: query.data.type, limit: query.data.limit, latest: true });
+  });
 
   app.get<{ Params: { channelId: string } }>("/channels/:channelId/messages", async (req, reply) => {
     const { channelId } = req.params;
