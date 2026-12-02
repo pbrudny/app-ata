@@ -17,7 +17,7 @@ extra points and notifications — as an **event-driven system**.
 Requirements: Node 22+, Docker, Git, a GitHub account, a browser (phone optional).
 
 ```bash
-git clone <this repo> && cd app-ata
+git clone https://github.com/pbrudny/app-ata.git && cd app-ata
 npm install
 npm run db:up                      # Postgres on localhost:5433
 export DATABASE_URL=postgres://app:app@localhost:5433/app_ata
