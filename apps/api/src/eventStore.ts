@@ -8,6 +8,8 @@ export type EventFilter = {
   channelId?: string;
   afterSeq?: number;
   limit?: number;
+  /** Take the newest `limit` matching events instead of the oldest. Results stay oldest-first. */
+  latest?: boolean;
 };
 
 /**
@@ -40,7 +42,10 @@ export class InMemoryEventStore implements EventStore {
   }
 
   async list(filter: EventFilter = {}): Promise<StoredEvent[]> {
-    return this.events.filter((e) => matches(e, filter)).slice(0, filter.limit ?? 100);
+    const found = this.events.filter((e) => matches(e, filter));
+    const limit = filter.limit ?? 100;
+    // Not slice(-limit): slice(-0) would return everything.
+    return filter.latest ? found.slice(Math.max(found.length - limit, 0)) : found.slice(0, limit);
   }
 }
 
@@ -98,8 +103,12 @@ export class PgEventStore implements EventStore {
       where.push(`seq > $${args.length}`);
     }
     args.push(filter.limit ?? 100);
-    const sql = `SELECT * FROM events ${where.length ? "WHERE " + where.join(" AND ") : ""}
-                 ORDER BY seq ASC LIMIT $${args.length}`;
+    const whereSql = where.length ? "WHERE " + where.join(" AND ") : "";
+    // latest: pick the newest rows first, then flip them back to oldest-first.
+    const sql = filter.latest
+      ? `SELECT * FROM (SELECT * FROM events ${whereSql} ORDER BY seq DESC LIMIT $${args.length}) newest
+         ORDER BY seq ASC`
+      : `SELECT * FROM events ${whereSql} ORDER BY seq ASC LIMIT $${args.length}`;
     const res = await this.pool.query<Row>(sql, args);
     return res.rows.map(fromRow);
   }
