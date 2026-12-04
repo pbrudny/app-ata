@@ -24,6 +24,7 @@ export default function App() {
   const [error, setError] = useState<string | null>(null);
   const [socket, setSocket] = useState<Socket | null>(null);
   const listEnd = useRef<HTMLDivElement>(null);
+  const draftInput = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     getChannels()
@@ -73,6 +74,19 @@ export default function App() {
     }
   }
 
+  function insertPeaceEmoji() {
+    const input = draftInput.current;
+    if (!input) return;
+    const start = input.selectionStart ?? draft.length;
+    const end = input.selectionEnd ?? start;
+    setDraft((current) => `${current.slice(0, start)}✌️${current.slice(end)}`);
+    requestAnimationFrame(() => {
+      const position = start + 2;
+      input.setSelectionRange(position, position);
+      input.focus();
+    });
+  }
+
   function login(e: FormEvent) {
     e.preventDefault();
     if (!user.trim()) return;
@@ -117,7 +131,10 @@ export default function App() {
         <div ref={listEnd} />
       </ul>
       <form className="composer" onSubmit={send}>
-        <input value={draft} onChange={(e) => setDraft(e.target.value)} placeholder={`Message #${channel}`} />
+        <input ref={draftInput} value={draft} onChange={(e) => setDraft(e.target.value)} placeholder={`Message #${channel}`} />
+        <button className="emoji" type="button" onClick={insertPeaceEmoji} aria-label="Add peace emoji">
+          ✌️
+        </button>
         <button type="submit">Send</button>
       </form>
     </main>
