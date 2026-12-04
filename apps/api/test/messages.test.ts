@@ -29,6 +29,19 @@ describe("POST /channels/:id/messages", () => {
     expect(published[0]!.actor).toBe("octocat");
   });
 
+  it("accepts the jellyfish emoji in message text", async () => {
+    const { app } = await setup();
+    const res = await app.inject({
+      method: "POST",
+      url: "/channels/general/messages",
+      headers: { "x-dev-user": "octocat" },
+      payload: { text: "Look, a 🪼!" },
+    });
+
+    expect(res.statusCode).toBe(201);
+    expect(res.json().payload.text).toBe("Look, a 🪼!");
+  });
+
   it("requires a user", async () => {
     const { app } = await setup();
     const res = await app.inject({ method: "POST", url: "/channels/general/messages", payload: { text: "hi" } });

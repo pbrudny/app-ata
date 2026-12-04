@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import type { Socket } from "socket.io-client";
 import {
   connectRealtime,
@@ -25,6 +25,7 @@ export default function App() {
   const [socket, setSocket] = useState<Socket | null>(null);
   const listEnd = useRef<HTMLDivElement>(null);
   const messageInput = useRef<HTMLInputElement>(null);
+  const pendingCursor = useRef<number | null>(null);
 
   useEffect(() => {
     getChannels()
@@ -62,6 +63,15 @@ export default function App() {
     listEnd.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
+  useLayoutEffect(() => {
+    const cursor = pendingCursor.current;
+    const input = messageInput.current;
+    if (cursor === null || !input) return;
+    input.focus();
+    input.setSelectionRange(cursor, cursor);
+    pendingCursor.current = null;
+  }, [draft]);
+
   async function send(e: FormEvent) {
     e.preventDefault();
     const text = draft.trim();
@@ -74,18 +84,15 @@ export default function App() {
     }
   }
 
-  function insertSmiley() {
+  function insertEmoji(emoji: string) {
     const input = messageInput.current;
     if (!input) return;
 
     const start = input.selectionStart ?? draft.length;
     const end = input.selectionEnd ?? start;
-    const nextDraft = `${draft.slice(0, start)}😄${draft.slice(end)}`;
+    const nextDraft = `${draft.slice(0, start)}${emoji}${draft.slice(end)}`;
+    pendingCursor.current = start + emoji.length;
     setDraft(nextDraft);
-    requestAnimationFrame(() => {
-      input.focus();
-      input.setSelectionRange(start + 2, start + 2);
-    });
   }
 
   function login(e: FormEvent) {
@@ -138,8 +145,11 @@ export default function App() {
           onChange={(e) => setDraft(e.target.value)}
           placeholder={`Message #${channel}`}
         />
-        <button type="button" className="emoji-button" aria-label="Insert 😄" onClick={insertSmiley}>
+        <button type="button" className="emoji-button" aria-label="Insert 😄" onClick={() => insertEmoji("😄")}>
           😄
+        </button>
+        <button type="button" className="emoji-button" aria-label="Insert jellyfish emoji" onClick={() => insertEmoji("🪼")}>
+          🪼
         </button>
         <button type="submit">Send</button>
       </form>
