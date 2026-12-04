@@ -19,7 +19,7 @@ git switch -c feat/12-attendance-checkin
 ## 3. Work with your agent
 
 1. Give the agent the issue text and ask for a **plan only** (files, events, tests).
-2. Read the plan. Fix it. Only then let the agent write code.
+2. Review the plan, ask the agent to revise it as needed, and approve it before letting it write code.
 3. Read every line it wrote. You must be able to explain it in review.
 4. `npm run check` must pass.
 
