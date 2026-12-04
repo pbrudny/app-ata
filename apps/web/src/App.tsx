@@ -88,6 +88,21 @@ export default function App() {
     });
   }
 
+  function insertWolf() {
+    const input = messageInput.current;
+    if (!input) return;
+
+    const start = input.selectionStart ?? draft.length;
+    const end = input.selectionEnd ?? start;
+    const wolf = "🐺";
+    const nextDraft = `${draft.slice(0, start)}${wolf}${draft.slice(end)}`;
+    setDraft(nextDraft);
+    requestAnimationFrame(() => {
+      input.focus();
+      input.setSelectionRange(start + wolf.length, start + wolf.length);
+    });
+  }
+
   function login(e: FormEvent) {
     e.preventDefault();
     if (!user.trim()) return;
@@ -140,6 +155,9 @@ export default function App() {
         />
         <button type="button" className="emoji-button" aria-label="Insert 😄" onClick={insertSmiley}>
           😄
+        </button>
+        <button type="button" className="emoji-button" aria-label="Insert 🐺" onClick={insertWolf}>
+          🐺
         </button>
         <button type="submit">Send</button>
       </form>
