@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import type { Socket } from "socket.io-client";
 import {
   connectRealtime,
@@ -24,6 +24,8 @@ export default function App() {
   const [error, setError] = useState<string | null>(null);
   const [socket, setSocket] = useState<Socket | null>(null);
   const listEnd = useRef<HTMLDivElement>(null);
+  const messageInput = useRef<HTMLInputElement>(null);
+  const pendingCursor = useRef<number | null>(null);
 
   useEffect(() => {
     getChannels()
@@ -61,6 +63,15 @@ export default function App() {
     listEnd.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
+  useLayoutEffect(() => {
+    const cursor = pendingCursor.current;
+    const input = messageInput.current;
+    if (cursor === null || !input) return;
+    input.focus();
+    input.setSelectionRange(cursor, cursor);
+    pendingCursor.current = null;
+  }, [draft]);
+
   async function send(e: FormEvent) {
     e.preventDefault();
     const text = draft.trim();
@@ -73,6 +84,17 @@ export default function App() {
     }
   }
 
+  function insertEmoji(emoji: string) {
+    const input = messageInput.current;
+    if (!input) return;
+
+    const start = input.selectionStart ?? draft.length;
+    const end = input.selectionEnd ?? start;
+    const nextDraft = `${draft.slice(0, start)}${emoji}${draft.slice(end)}`;
+    pendingCursor.current = start + emoji.length;
+    setDraft(nextDraft);
+  }
+
   function login(e: FormEvent) {
     e.preventDefault();
     if (!user.trim()) return;
@@ -83,7 +105,7 @@ export default function App() {
   if (!loggedIn) {
     return (
       <main className="login">
-        <h1>app-ata</h1>
+        <h1>app-ata 😊</h1>
         <p className="muted">Dev login: your GitHub username</p>
         <form onSubmit={login}>
           <input value={user} onChange={(e) => setUser(e.target.value)} placeholder="octocat" autoCapitalize="none" autoFocus />
@@ -117,15 +139,18 @@ export default function App() {
         <div ref={listEnd} />
       </ul>
       <form className="composer" onSubmit={send}>
-        <button
-          type="button"
-          className="emoji-button"
-          aria-label="Insert jellyfish emoji"
-          onClick={() => setDraft((current) => `${current}🪼`)}
-        >
+        <input
+          ref={messageInput}
+          value={draft}
+          onChange={(e) => setDraft(e.target.value)}
+          placeholder={`Message #${channel}`}
+        />
+        <button type="button" className="emoji-button" aria-label="Insert 😄" onClick={() => insertEmoji("😄")}>
+          😄
+        </button>
+        <button type="button" className="emoji-button" aria-label="Insert jellyfish emoji" onClick={() => insertEmoji("🪼")}>
           🪼
         </button>
-        <input value={draft} onChange={(e) => setDraft(e.target.value)} placeholder={`Message #${channel}`} />
         <button type="submit">Send</button>
       </form>
     </main>
