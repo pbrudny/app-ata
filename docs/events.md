@@ -19,6 +19,7 @@ Source of truth: [`packages/events/src/index.ts`](../packages/events/src/index.t
 |---|---|---|---|
 | `message.posted` | Messaging | implemented | `messageId, channelId, text, threadId?` |
 | `reaction.added` | Messaging | draft | `messageId, emoji` |
+| `reaction.removed` | Messaging | draft | `messageId, emoji` |
 | `attendance.checked_in` | Attendance | draft | `classId` |
 | `attendance.confirmed` | Attendance | draft | `classId, student` |
 | `task.submitted` | Tasks | draft | `taskId, prUrl` |

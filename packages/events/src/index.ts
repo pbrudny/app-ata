@@ -29,6 +29,10 @@ export const payloads = {
     messageId: z.uuid(),
     emoji: z.string().min(1).max(32),
   }),
+  "reaction.removed": z.object({
+    messageId: z.uuid(),
+    emoji: z.string().min(1).max(32),
+  }),
 
   // draft — Attendance team
   "attendance.checked_in": z.object({
