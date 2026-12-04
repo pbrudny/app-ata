@@ -24,26 +24,7 @@ export default function App() {
   const [error, setError] = useState<string | null>(null);
   const [socket, setSocket] = useState<Socket | null>(null);
   const listEnd = useRef<HTMLDivElement>(null);
-  const draftInput = useRef<HTMLInputElement>(null);
-
-  function addShrugEmoji() {
-    const emoji = "🤷‍♀️";
-    const input = draftInput.current;
-    if (!input) {
-      setDraft((current) => `${current}${emoji}`);
-      return;
-    }
-
-    const start = input.selectionStart ?? draft.length;
-    const end = input.selectionEnd ?? start;
-    setDraft((current) => `${current.slice(0, start)}${emoji}${current.slice(end)}`);
-
-    requestAnimationFrame(() => {
-      const position = start + emoji.length;
-      input.setSelectionRange(position, position);
-      input.focus();
-    });
-  }
+  const messageInput = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     getChannels()
@@ -93,6 +74,20 @@ export default function App() {
     }
   }
 
+  function insertEmoji(emoji: string) {
+    const input = messageInput.current;
+    if (!input) return;
+
+    const start = input.selectionStart ?? draft.length;
+    const end = input.selectionEnd ?? start;
+    setDraft((current) => `${current.slice(0, start)}${emoji}${current.slice(end)}`);
+    requestAnimationFrame(() => {
+      input.focus();
+      const position = start + emoji.length;
+      input.setSelectionRange(position, position);
+    });
+  }
+
   function login(e: FormEvent) {
     e.preventDefault();
     if (!user.trim()) return;
@@ -103,7 +98,7 @@ export default function App() {
   if (!loggedIn) {
     return (
       <main className="login">
-        <h1>app-ata</h1>
+        <h1>app-ata 😊</h1>
         <p className="muted">Dev login: your GitHub username</p>
         <form onSubmit={login}>
           <input value={user} onChange={(e) => setUser(e.target.value)} placeholder="octocat" autoCapitalize="none" autoFocus />
@@ -137,8 +132,16 @@ export default function App() {
         <div ref={listEnd} />
       </ul>
       <form className="composer" onSubmit={send}>
-        <input ref={draftInput} value={draft} onChange={(e) => setDraft(e.target.value)} placeholder={`Message #${channel}`} />
-        <button type="button" className="emoji-button" aria-label="Add shrug emoji" title="Add shrug emoji" onClick={addShrugEmoji}>
+        <input
+          ref={messageInput}
+          value={draft}
+          onChange={(e) => setDraft(e.target.value)}
+          placeholder={`Message #${channel}`}
+        />
+        <button type="button" className="emoji-button" aria-label="Insert 😄" onClick={() => insertEmoji("😄")}>
+          😄
+        </button>
+        <button type="button" className="emoji-button" aria-label="Insert 🤷‍♀️" onClick={() => insertEmoji("🤷‍♀️")}>
           🤷‍♀️
         </button>
         <button type="submit">Send</button>
