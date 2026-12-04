@@ -24,6 +24,26 @@ export default function App() {
   const [error, setError] = useState<string | null>(null);
   const [socket, setSocket] = useState<Socket | null>(null);
   const listEnd = useRef<HTMLDivElement>(null);
+  const draftInput = useRef<HTMLInputElement>(null);
+
+  function addShrugEmoji() {
+    const emoji = "🤷‍♀️";
+    const input = draftInput.current;
+    if (!input) {
+      setDraft((current) => `${current}${emoji}`);
+      return;
+    }
+
+    const start = input.selectionStart ?? draft.length;
+    const end = input.selectionEnd ?? start;
+    setDraft((current) => `${current.slice(0, start)}${emoji}${current.slice(end)}`);
+
+    requestAnimationFrame(() => {
+      const position = start + emoji.length;
+      input.setSelectionRange(position, position);
+      input.focus();
+    });
+  }
 
   useEffect(() => {
     getChannels()
@@ -117,7 +137,10 @@ export default function App() {
         <div ref={listEnd} />
       </ul>
       <form className="composer" onSubmit={send}>
-        <input value={draft} onChange={(e) => setDraft(e.target.value)} placeholder={`Message #${channel}`} />
+        <input ref={draftInput} value={draft} onChange={(e) => setDraft(e.target.value)} placeholder={`Message #${channel}`} />
+        <button type="button" className="emoji-button" aria-label="Add shrug emoji" title="Add shrug emoji" onClick={addShrugEmoji}>
+          🤷‍♀️
+        </button>
         <button type="submit">Send</button>
       </form>
     </main>
