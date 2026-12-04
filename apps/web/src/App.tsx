@@ -117,6 +117,14 @@ export default function App() {
         <div ref={listEnd} />
       </ul>
       <form className="composer" onSubmit={send}>
+        <button
+          type="button"
+          className="emoji-button"
+          aria-label="Insert jellyfish emoji"
+          onClick={() => setDraft((current) => `${current}🪼`)}
+        >
+          🪼
+        </button>
         <input value={draft} onChange={(e) => setDraft(e.target.value)} placeholder={`Message #${channel}`} />
         <button type="submit">Send</button>
       </form>
