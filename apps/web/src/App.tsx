@@ -74,17 +74,19 @@ export default function App() {
     }
   }
 
-  function insertSmiley() {
+  function insertThumbsUp() {
     const input = messageInput.current;
     if (!input) return;
 
     const start = input.selectionStart ?? draft.length;
     const end = input.selectionEnd ?? start;
-    const nextDraft = `${draft.slice(0, start)}😄${draft.slice(end)}`;
+    const emoji = "👍";
+    const nextDraft = `${draft.slice(0, start)}${emoji}${draft.slice(end)}`;
     setDraft(nextDraft);
     requestAnimationFrame(() => {
       input.focus();
-      input.setSelectionRange(start + 2, start + 2);
+      const caret = start + emoji.length;
+      input.setSelectionRange(caret, caret);
     });
   }
 
@@ -138,8 +140,8 @@ export default function App() {
           onChange={(e) => setDraft(e.target.value)}
           placeholder={`Message #${channel}`}
         />
-        <button type="button" className="emoji-button" aria-label="Insert 😄" onClick={insertSmiley}>
-          😄
+        <button type="button" className="emoji-button" aria-label="Insert thumbs-up emoji" onClick={insertThumbsUp}>
+          👍
         </button>
         <button type="submit">Send</button>
       </form>

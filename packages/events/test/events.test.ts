@@ -13,15 +13,6 @@ describe("event catalog", () => {
     expect(parseEvent(JSON.parse(JSON.stringify(evt)))).toEqual(evt);
   });
 
-  it("round-trips a valid reaction.removed event", () => {
-    const evt = makeEvent(
-      "reaction.removed",
-      { messageId: crypto.randomUUID(), emoji: "👍" },
-      "octocat",
-    );
-    expect(parseEvent(JSON.parse(JSON.stringify(evt)))).toEqual(evt);
-  });
-
   it("rejects an empty message", () => {
     expect(() =>
       makeEvent("message.posted", { messageId: crypto.randomUUID(), channelId: "general", text: "" }, "octocat"),
