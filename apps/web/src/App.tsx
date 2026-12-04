@@ -88,6 +88,10 @@ export default function App() {
     });
   }
 
+  function insertClap() {
+    setDraft((current) => `${current}👏🏻`);
+  }
+
   function login(e: FormEvent) {
     e.preventDefault();
     if (!user.trim()) return;
@@ -140,6 +144,14 @@ export default function App() {
         />
         <button type="button" className="emoji-button" aria-label="Insert 😄" onClick={insertSmiley}>
           😄
+        </button>
+        <button
+          type="button"
+          className="emoji-button"
+          aria-label="Insert clapping hands emoji"
+          onClick={insertClap}
+        >
+          👏🏻
         </button>
         <button type="submit">Send</button>
       </form>
