@@ -24,6 +24,8 @@ export DATABASE_URL=postgres://app:app@localhost:5433/app_ata
 npm run dev:api                    # http://localhost:3000/health
 ```
 
+On Windows PowerShell, `export` does not work. Set the variable with `$env:DATABASE_URL = "postgres://app:app@localhost:5433/app_ata"` instead.
+
 Web app (second terminal):
 
 ```bash
