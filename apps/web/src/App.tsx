@@ -88,20 +88,6 @@ export default function App() {
     });
   }
 
-  function insertPeaceEmoji() {
-    const input = messageInput.current;
-    if (!input) return;
-
-    const start = input.selectionStart ?? draft.length;
-    const end = input.selectionEnd ?? start;
-    const nextDraft = `${draft.slice(0, start)}✌️${draft.slice(end)}`;
-    setDraft(nextDraft);
-    requestAnimationFrame(() => {
-      input.focus();
-      input.setSelectionRange(start + 2, start + 2);
-    });
-  }
-
   function login(e: FormEvent) {
     e.preventDefault();
     if (!user.trim()) return;
@@ -154,9 +140,6 @@ export default function App() {
         />
         <button type="button" className="emoji-button" aria-label="Insert 😄" onClick={insertSmiley}>
           😄
-        </button>
-        <button type="button" className="emoji-button" aria-label="Insert ✌️" onClick={insertPeaceEmoji}>
-          ✌️
         </button>
         <button type="submit">Send</button>
       </form>
