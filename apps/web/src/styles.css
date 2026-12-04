@@ -72,10 +72,4 @@ button {
   border-top: 1px solid var(--line);
 }
 .composer input { flex: 1; }
-.composer button.emoji {
-  min-width: 44px;
-  padding: 10px 12px;
-  background: var(--paper-2);
-  color: var(--ink);
-  font-size: 20px;
-}
+.composer .emoji-button { min-width: 44px; min-height: 44px; padding: 8px; font-size: 1.25rem; }
