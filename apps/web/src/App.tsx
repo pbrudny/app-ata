@@ -74,18 +74,27 @@ export default function App() {
     }
   }
 
-  function insertSmiley() {
+  function insertEmoji(emoji: string) {
     const input = messageInput.current;
     if (!input) return;
 
     const start = input.selectionStart ?? draft.length;
     const end = input.selectionEnd ?? start;
-    const nextDraft = `${draft.slice(0, start)}😄${draft.slice(end)}`;
+    const nextDraft = `${draft.slice(0, start)}${emoji}${draft.slice(end)}`;
     setDraft(nextDraft);
     requestAnimationFrame(() => {
       input.focus();
-      input.setSelectionRange(start + 2, start + 2);
+      const caret = start + emoji.length;
+      input.setSelectionRange(caret, caret);
     });
+  }
+
+  function insertSmiley() {
+    insertEmoji("😄");
+  }
+
+  function insertThumbsUp() {
+    insertEmoji("👍");
   }
 
   function login(e: FormEvent) {
@@ -140,6 +149,9 @@ export default function App() {
         />
         <button type="button" className="emoji-button" aria-label="Insert 😄" onClick={insertSmiley}>
           😄
+        </button>
+        <button type="button" className="emoji-button" aria-label="Insert 👍" onClick={insertThumbsUp}>
+          👍
         </button>
         <button type="submit">Send</button>
       </form>
