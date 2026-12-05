@@ -1,4 +1,4 @@
-# <Nifemi Alade>
+# Nifemi Alade
 
 - GitHub: `nifemialade`
 - Team I'd like to join: Messaging
